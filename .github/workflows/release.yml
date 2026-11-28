@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   release:
-    uses: northis/.github/.github/workflows/python-release.yml@main
+    uses: northis/.github/.github/workflows/python-release.yml@master
     with:
       # ci.yml already runs the full test matrix; the release gate would need
       # the [dev,web] extras and would only duplicate it.
