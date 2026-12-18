@@ -138,9 +138,10 @@ async function networkFirstApi(request) {
   }
 }
 
-async function cacheFirst(request) {
-  const cached = await caches.match(request, { ignoreVary: true });
-  if (cached) return cached;
+// The shell (index.html and the versioned assets) goes to the network first:
+// a reload after a deploy must never show the previous build. The cache is
+// only the offline fallback.
+async function networkFirstShell(request) {
   try {
     const response = await fetch(request);
     if (response.ok) {
@@ -153,7 +154,8 @@ async function cacheFirst(request) {
     }
     return response;
   } catch (error) {
-    return new Response(null, { status: 504, statusText: 'Offline' });
+    const cached = await caches.match(request, { ignoreVary: true });
+    return cached || new Response(null, { status: 504, statusText: 'Offline' });
   }
 }
 
@@ -186,14 +188,11 @@ self.addEventListener('fetch', (event) => {
     // `/login` must reach Cloudflare Access instead of the cached shell: the
     // app opens it when the Access session has ended.
     if (url.pathname === '/login') return;
-    event.respondWith(cacheFirst(new Request('/')).catch(async () => {
-      const cached = await caches.match('/');
-      return cached || new Response('Нет сети', { status: 503 });
-    }));
+    event.respondWith(networkFirstShell(new Request('/')));
     return;
   }
 
   if (url.pathname === '/manifest.webmanifest' || url.pathname.startsWith('/static/')) {
-    event.respondWith(cacheFirst(request));
+    event.respondWith(networkFirstShell(request));
   }
 });

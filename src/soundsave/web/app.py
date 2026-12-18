@@ -193,7 +193,15 @@ def create_app(config: Config, settings: WebSettings | None = None) -> FastAPI:
             headers={'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/'},
         )
 
-    app.mount('/static', StaticFiles(directory=STATIC), name='static')
+    # `no-cache` makes the browser revalidate before using a stored asset, so a
+    # new build is never hidden behind a heuristically cached module.
+    class ShellFiles(StaticFiles):
+        def file_response(self, *args, **kwargs) -> Response:
+            response = super().file_response(*args, **kwargs)
+            response.headers['Cache-Control'] = 'no-cache'
+            return response
+
+    app.mount('/static', ShellFiles(directory=STATIC), name='static')
 
     @app.get('/api/health')
     def health() -> dict[str, str]:

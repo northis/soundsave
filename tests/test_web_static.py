@@ -102,7 +102,7 @@ def test_service_worker_caches_shell_and_audio() -> None:
     player = (STATIC / 'player.js').read_text(encoding='utf-8')
     cache = (STATIC / 'cache.js').read_text(encoding='utf-8')
 
-    assert 'soundsave-shell-v22' in worker
+    assert 'soundsave-shell-v23' in worker
     assert 'soundsave-audio-v1' in worker
     assert "download') === '1'" in worker
     assert "stream') === '1'" in worker
@@ -126,6 +126,29 @@ def test_service_worker_caches_shell_and_audio() -> None:
     assert 'loadBlob: loadTrackBlob' in (STATIC / 'app.js').read_text(encoding='utf-8')
     assert 'cancelActive' in cache
     assert "visibilityState !== 'visible'" in cache
+
+
+def test_update_serves_the_shell_from_the_network_and_reloads_the_page() -> None:
+    worker = (STATIC / 'sw.js').read_text(encoding='utf-8')
+    app = (STATIC / 'app.js').read_text(encoding='utf-8')
+
+    # A reload after a deploy must not be answered from the cached shell.
+    assert 'function networkFirstShell' in worker
+    assert "event.respondWith(networkFirstShell(new Request('/')))" in worker
+    assert 'event.respondWith(networkFirstShell(request))' in worker
+    assert 'function cacheFirst' not in worker
+    assert 'updateViaCache' in app
+    assert "addEventListener('controllerchange'" in app
+
+
+def test_version_comes_from_pyproject() -> None:
+    init = (REPO / 'src' / 'soundsave' / '__init__.py').read_text(encoding='utf-8')
+    pyproject = (REPO / 'pyproject.toml').read_text(encoding='utf-8')
+
+    assert 'pyproject.toml' in init
+    assert '__version__' in init
+    assert '3.2.1' not in (STATIC / 'app.js').read_text(encoding='utf-8')
+    assert 'version =' in pyproject
 
 
 def test_expired_access_session_opens_the_login_page() -> None:

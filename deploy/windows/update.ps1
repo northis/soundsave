@@ -88,9 +88,9 @@ function Invoke-Native {
 
 function Get-Version {
     param([Parameter(Mandatory)][string]$Commit)
-    $source = Invoke-Native -Command "git" -Arguments @("show", "${Commit}:src/soundsave/__init__.py") -Capture
-    $match = [regex]::Match($source, "__version__\s*=\s*'([^']+)'")
-    if (-not $match.Success) { throw "cannot read __version__ from commit $Commit" }
+    $source = Invoke-Native -Command "git" -Arguments @("show", "${Commit}:pyproject.toml") -Capture
+    $match = [regex]::Match($source, '(?m)^version\s*=\s*"([^"]+)"')
+    if (-not $match.Success) { throw "cannot read version from commit $Commit" }
     return $match.Groups[1].Value
 }
 

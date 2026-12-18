@@ -2,8 +2,6 @@ import { Player } from './player.js?v=3.2.2';
 import { CacheManager, formatBytes } from './cache.js?v=3.2.2';
 import { diag, diagClear, diagText, watchAudio } from './diag.js?v=3.2.2';
 
-const APP_VERSION = '3.2.1';
-
 const $ = (id) => document.getElementById(id);
 const collator = new Intl.Collator('ru', { numeric: true, sensitivity: 'base' });
 const MOBILE_QUERY = window.matchMedia('(max-width: 760px)');
@@ -1298,15 +1296,19 @@ async function loadVersion() {
 
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
-  navigator.serviceWorker.register('/sw.js').then((registration) => {
-    registration.addEventListener('updatefound', () => {
-      const worker = registration.installing;
-      if (!worker) return;
-      worker.addEventListener('statechange', () => {
-        if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-          toast('Доступно обновление приложения — перезагрузите страницу', { timeout: 8000 });
-        }
-      });
+  // A new worker takes over an open page; reload once so the page itself runs
+  // the new build instead of the scripts it started with.
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloading) return;
+    reloading = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then((registration) => {
+    const check = () => registration.update().catch(() => {});
+    check();
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) check();
     });
   }).catch((error) => console.warn('Service worker registration failed', error));
 }

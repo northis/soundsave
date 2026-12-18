@@ -14,7 +14,7 @@ def test_update_script_is_ascii_only() -> None:
 def test_update_script_targets_soundsave_paths_and_build_args() -> None:
     text = SCRIPT.read_text(encoding='utf-8')
 
-    assert 'src/soundsave/__init__.py' in text
+    assert 'pyproject.toml' in text
     assert '"soundsave"' in text
     assert '"snapshot", "--label", "pre-update"' in text
     assert 'SOUNDSAVE_COMMIT' in text
