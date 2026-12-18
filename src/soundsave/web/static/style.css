@@ -222,7 +222,8 @@ button { cursor: pointer; }
 .track-row.is-current::before {
   content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--accent);
 }
-.row-num { text-align: right; color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.list-head > span { min-width: 0; overflow: hidden; }
+.row-num { min-width: 0; text-align: right; color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
 .row-cover {
   width: 34px; height: 34px; border-radius: 4px; overflow: hidden;
   background: linear-gradient(135deg, var(--border), var(--panel-2));
@@ -239,7 +240,8 @@ button { cursor: pointer; }
 }
 .row-artist { color: var(--muted); font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row-meta { display: none; color: var(--muted); font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
-.row-cell { color: var(--muted); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+/* min-width:0: a nowrap cell must not stretch its track past the header's. */
+.row-cell { min-width: 0; color: var(--muted); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .row-cell.album {
   line-height: 1.25;
   white-space: normal;
@@ -398,7 +400,7 @@ button { cursor: pointer; }
   position: absolute; left: 0; top: 50%; width: 12px; height: 12px; border-radius: 50%;
   background: var(--accent); transform: translate(-50%, -50%); z-index: 4; pointer-events: none;
 }
-.time { flex: 0 0 auto; min-width: 34px; color: var(--muted); font-size: 9.5px; font-variant-numeric: tabular-nums; }
+.seek-wrap .time { flex: 0 0 auto; min-width: 34px; color: var(--muted); font-size: 9.5px; font-variant-numeric: tabular-nums; }
 #time-current { text-align: right; }
 #time-total { text-align: left; }
 .player-extra { grid-area: extra; display: flex; align-items: center; gap: 4px; color: var(--muted); justify-self: end; }
@@ -471,14 +473,15 @@ button { cursor: pointer; }
 }
 .toast.error { border-color: var(--danger); color: var(--danger); }
 
+/* A hidden column keeps its `0px` track: dropping the track instead would
+   shift every cell after it one column left. The grid always has ten tracks. */
 @media (max-width: 1100px) {
-  .list-head, .track-row { grid-template-columns: 34px 42px minmax(0, 1fr) 44px 54px 64px 68px 48px 26px; }
-  .album-col, .row-cell.album { visibility: hidden; }
+  .list-head, .track-row { grid-template-columns: 34px 42px minmax(0, 1fr) 0 44px 54px 64px 68px 48px 26px; }
+  .album-col, .row-cell.album { visibility: hidden; overflow: hidden; }
 }
 @media (max-width: 900px) {
-  .list-head, .track-row { grid-template-columns: 34px 42px minmax(0, 1fr) 44px 54px 64px 48px 26px; }
-  /* visibility keeps the track, display:none in a fixed grid shifts the rest */
-  .sample-col, .row-cell.sample { visibility: hidden; }
+  .list-head, .track-row { grid-template-columns: 34px 42px minmax(0, 1fr) 0 44px 54px 64px 0 48px 26px; }
+  .sample-col, .row-cell.sample { visibility: hidden; overflow: hidden; }
   .build-badge { display: none; }
 }
 @media (max-width: 760px) {

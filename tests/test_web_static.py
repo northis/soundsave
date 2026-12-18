@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -88,6 +89,17 @@ def test_theme_button_does_not_skip_the_first_click() -> None:
     assert "resolvedTheme('system') === 'dark' ? 'light' : 'dark'" in app
 
 
+def test_track_grid_keeps_ten_tracks_at_every_width() -> None:
+    style = (STATIC / 'style.css').read_text(encoding='utf-8')
+    templates = re.findall(r'\.list-head, \.track-row \{\s*grid-template-columns:\s*([^;]+);', style)
+    # Base plus the 1100px and 900px breakpoints; a dropped track shifts every
+    # cell after a hidden column one to the left.
+    assert len(templates) == 3
+    for template in templates:
+        tracks = template.replace('minmax(0, 1fr)', 'X').split()
+        assert len(tracks) == 10, template
+
+
 def test_track_list_header_has_release_year() -> None:
     index = (STATIC / 'index.html').read_text(encoding='utf-8')
     app = (STATIC / 'app.js').read_text(encoding='utf-8')
@@ -102,7 +114,7 @@ def test_service_worker_caches_shell_and_audio() -> None:
     player = (STATIC / 'player.js').read_text(encoding='utf-8')
     cache = (STATIC / 'cache.js').read_text(encoding='utf-8')
 
-    assert 'soundsave-shell-v23' in worker
+    assert 'soundsave-shell-v24' in worker
     assert 'soundsave-audio-v1' in worker
     assert "download') === '1'" in worker
     assert "stream') === '1'" in worker
