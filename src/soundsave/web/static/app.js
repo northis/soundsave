@@ -1,6 +1,6 @@
-import { Player } from './player.js?v=3.2.1';
-import { CacheManager, formatBytes } from './cache.js?v=3.2.1';
-import { diag, diagClear, diagText, watchAudio } from './diag.js?v=3.2.1';
+import { Player } from './player.js?v=3.2.2';
+import { CacheManager, formatBytes } from './cache.js?v=3.2.2';
+import { diag, diagClear, diagText, watchAudio } from './diag.js?v=3.2.2';
 
 const APP_VERSION = '3.2.1';
 

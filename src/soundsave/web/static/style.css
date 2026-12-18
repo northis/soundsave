@@ -166,9 +166,13 @@ button { cursor: pointer; }
 .sync-progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s ease; }
 
 .main { min-height: 0; display: flex; flex-direction: column; position: relative; }
+/* Header and rows share this template, so a hidden column keeps its track
+   instead of shifting the columns around it. */
+.list-head, .track-row {
+  grid-template-columns: 34px 42px minmax(0, 1fr) 220px 44px 54px 64px 68px 48px 26px;
+}
 .list-head {
   display: grid;
-  grid-template-columns: 34px 42px minmax(0, 1fr) 220px 44px 54px 64px 68px 48px 26px;
   align-items: center;
   gap: 8px;
   height: 28px;
@@ -181,6 +185,7 @@ button { cursor: pointer; }
   letter-spacing: .06em;
   flex: 0 0 auto;
 }
+.list-head .time-col { text-align: right; }
 .list-scroll {
   flex: 1;
   min-height: 0;
@@ -204,7 +209,6 @@ button { cursor: pointer; }
   position: absolute; left: 0; right: 0;
   height: var(--row-h);
   display: grid;
-  grid-template-columns: 34px 42px minmax(0, 1fr) 220px 44px 54px 64px 68px 48px 26px;
   align-items: center;
   gap: 8px;
   padding: 0 12px;
@@ -469,11 +473,12 @@ button { cursor: pointer; }
 
 @media (max-width: 1100px) {
   .list-head, .track-row { grid-template-columns: 34px 42px minmax(0, 1fr) 44px 54px 64px 68px 48px 26px; }
-  .album-col, .row-cell.album { display: none; }
+  .album-col, .row-cell.album { visibility: hidden; }
 }
 @media (max-width: 900px) {
   .list-head, .track-row { grid-template-columns: 34px 42px minmax(0, 1fr) 44px 54px 64px 48px 26px; }
-  .sample-col, .row-cell.sample { display: none; }
+  /* visibility keeps the track, display:none in a fixed grid shifts the rest */
+  .sample-col, .row-cell.sample { visibility: hidden; }
   .build-badge { display: none; }
 }
 @media (max-width: 760px) {
