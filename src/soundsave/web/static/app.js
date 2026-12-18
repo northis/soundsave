@@ -1,6 +1,6 @@
-import { Player } from './player.js?v=3.6.1';
-import { CacheManager, formatBytes } from './cache.js?v=3.6.1';
-import { diag, diagClear, diagText, watchAudio } from './diag.js?v=3.6.1';
+import { Player } from './player.js?v=3.9.1';
+import { CacheManager, formatBytes } from './cache.js?v=3.9.1';
+import { diag, diagClear, diagText, watchAudio } from './diag.js?v=3.9.1';
 
 const $ = (id) => document.getElementById(id);
 const collator = new Intl.Collator('ru', { numeric: true, sensitivity: 'base' });

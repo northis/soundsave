@@ -100,6 +100,17 @@ def test_track_grid_keeps_ten_tracks_at_every_width() -> None:
         assert len(tracks) == 10, template
 
 
+def test_track_grid_reserves_the_same_scrollbar_gutter_in_head_and_rows() -> None:
+    style = (STATIC / 'style.css').read_text(encoding='utf-8')
+    head = re.search(r'\.list-head \{[^}]+\}', style).group(0)
+    scroll = re.search(r'\.list-scroll \{[^}]+\}', style).group(0)
+    # The rows scroll and the head does not, so a classic scrollbar narrows only
+    # the rows unless both reserve the same gutter.
+    for block in (head, scroll):
+        assert 'scrollbar-gutter: stable' in block
+        assert 'scrollbar-width: thin' in block
+
+
 def test_track_list_header_has_release_year() -> None:
     index = (STATIC / 'index.html').read_text(encoding='utf-8')
     app = (STATIC / 'app.js').read_text(encoding='utf-8')
@@ -114,7 +125,7 @@ def test_service_worker_caches_shell_and_audio() -> None:
     player = (STATIC / 'player.js').read_text(encoding='utf-8')
     cache = (STATIC / 'cache.js').read_text(encoding='utf-8')
 
-    assert 'soundsave-shell-v24' in worker
+    assert 'soundsave-shell-v25' in worker
     assert 'soundsave-audio-v1' in worker
     assert "download') === '1'" in worker
     assert "stream') === '1'" in worker

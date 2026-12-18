@@ -177,6 +177,13 @@ button { cursor: pointer; }
   gap: 8px;
   height: 28px;
   padding: 0 12px;
+  /* Same gutter as the scrolling list: a classic scrollbar appears only in
+     .list-scroll, and its width would otherwise shift the rows under the head.
+     The gutter only applies to scroll containers, hence overflow-y: auto; the
+     head never overflows, so it shows no scrollbar of its own. */
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
   border-bottom: 1px solid var(--border);
   background: var(--panel-2);
   color: var(--muted);
@@ -194,6 +201,7 @@ button { cursor: pointer; }
   overscroll-behavior: contain;
   scrollbar-color: var(--border) transparent;
   scrollbar-width: thin;
+  scrollbar-gutter: stable;
 }
 .list-canvas { position: relative; }
 .empty-state {
